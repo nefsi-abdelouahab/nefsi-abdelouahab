@@ -7,11 +7,7 @@
   </picture></a>
 </p>
 
-<p align="center">
-  <a href="https://nefsi-abdelouahab.vercel.app"><img src="./assets/link-portfolio.svg" alt="View my portfolio"></a>
-  <a href="https://www.linkedin.com/in/nefsi-abdelouahab-11713228a/"><img src="./assets/link-linkedin.svg" alt="LinkedIn"></a>
-  <a href="mailto:nefsiabdelouahab@gmail.com"><img src="./assets/link-email.svg" alt="Email me"></a>
-</p>
+<p align="center"><a href="https://www.linkedin.com/in/nefsi-abdelouahab-11713228a/"><picture><source media="(max-width: 600px)" srcset="./assets/icon-linkedin-mobile.svg"><img src="./assets/icon-linkedin.svg" alt="LinkedIn"></picture></a><a href="mailto:nefsiabdelouahab@gmail.com"><picture><source media="(max-width: 600px)" srcset="./assets/icon-email-mobile.svg"><img src="./assets/icon-email.svg" alt="Email"></picture></a><a href="https://x.com/F_a_i_l_a2005"><picture><source media="(max-width: 600px)" srcset="./assets/icon-x-mobile.svg"><img src="./assets/icon-x.svg" alt="X"></picture></a><a href="https://t.me/nefsi_abdelouahab"><picture><source media="(max-width: 600px)" srcset="./assets/icon-telegram-mobile.svg"><img src="./assets/icon-telegram.svg" alt="Telegram"></picture></a><a href="https://www.instagram.com/nefsi_abdelouahab/"><picture><source media="(max-width: 600px)" srcset="./assets/icon-instagram-mobile.svg"><img src="./assets/icon-instagram.svg" alt="Instagram"></picture></a><a href="https://www.facebook.com/nefsiabdelouahab"><picture><source media="(max-width: 600px)" srcset="./assets/icon-facebook-mobile.svg"><img src="./assets/icon-facebook.svg" alt="Facebook"></picture></a><a href="https://www.behance.net/nefsiabdelou"><picture><source media="(max-width: 600px)" srcset="./assets/icon-behance-mobile.svg"><img src="./assets/icon-behance.svg" alt="Behance"></picture></a></p>
 
 <p align="center">
   <a href="https://nefsi-abdelouahab.vercel.app/#about"><picture>
@@ -34,7 +30,12 @@
   </picture></a>
 </p>
 
-<h3><code>$ cat ./projects.md</code></h3>
+<p align="center">
+  <a href="https://nefsi-abdelouahab.vercel.app/#projects"><picture>
+    <source media="(max-width: 600px)" srcset="./assets/projects-mobile.svg">
+    <img src="./assets/projects.svg" width="100%" alt="Projects">
+  </picture></a>
+</p>
 
 <p align="center">
   <a href="https://nefsi-abdelouahab.vercel.app/projects/when-tools-lie"><img src="./assets/project-when-tools-lie.svg" width="410" alt="Able to Check, Not Inclined To: A pre-registered study of whether AI agents check tool results that may be wrong. The models detect most errors when asked to look for them, and rarely check when nobody asks."></a>
@@ -46,42 +47,38 @@
 </p>
 
 <p align="center">
-  <b>More projects:</b> <a href="https://nefsi-abdelouahab.vercel.app/projects/khdamli">Khdamli</a> · <a href="https://nefsi-abdelouahab.vercel.app/projects/roeya">Roeya</a> · <a href="https://nefsi-abdelouahab.vercel.app/projects/reading-stars">Reading Stars</a> · <a href="https://nefsi-abdelouahab.vercel.app/projects/portfolio">Portfolio &amp; Nabih</a>
+  <a href="https://nefsi-abdelouahab.vercel.app/projects/khdamli"><img src="./assets/more-khdamli.svg" width="410" alt="Khdamli"></a>
+  <a href="https://nefsi-abdelouahab.vercel.app/projects/roeya"><img src="./assets/more-roeya.svg" width="410" alt="Roeya"></a>
+  <a href="https://nefsi-abdelouahab.vercel.app/projects/reading-stars"><img src="./assets/more-reading-stars.svg" width="410" alt="Reading Stars"></a>
+  <a href="https://nefsi-abdelouahab.vercel.app/projects/portfolio"><img src="./assets/more-portfolio.svg" width="410" alt="Portfolio &amp; Nabih"></a>
 </p>
 
-<h3><code>$ git log --graph</code></h3>
-
-<!-- Drawn every day by .github/workflows/snake.yml. -->
+<!-- Drawn every day by .github/workflows/snake.yml (scripts/build_activity.py). -->
 <p align="center">
-  <img height="170" alt="GitHub statistics of nefsi-abdelouahab" src="https://raw.githubusercontent.com/nefsi-abdelouahab/nefsi-abdelouahab/output/github-stats.svg">
-  <img height="170" alt="Languages most used in the public repositories of nefsi-abdelouahab" src="https://raw.githubusercontent.com/nefsi-abdelouahab/nefsi-abdelouahab/output/github-top-langs.svg">
-</p>
-
-<p align="center">
-  <img alt="Contribution streak of nefsi-abdelouahab" src="https://raw.githubusercontent.com/nefsi-abdelouahab/nefsi-abdelouahab/output/github-streak.svg">
-</p>
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/nefsi-abdelouahab/nefsi-abdelouahab/output/github-snake-dark.svg">
-    <img width="100%" alt="A snake eating the contribution graph of nefsi-abdelouahab" src="https://raw.githubusercontent.com/nefsi-abdelouahab/nefsi-abdelouahab/output/github-snake.svg">
-  </picture>
-</p>
-
-<h3><code>$ cat ./contact-me.md</code></h3>
-
-<p align="center">
-  <a href="https://www.linkedin.com/in/nefsi-abdelouahab-11713228a/"><img src="./assets/icon-linkedin.svg" width="46" alt="LinkedIn"></a>
-  <a href="mailto:nefsiabdelouahab@gmail.com"><img src="./assets/icon-email.svg" width="46" alt="Email"></a>
-  <a href="https://x.com/F_a_i_l_a2005"><img src="./assets/icon-x.svg" width="46" alt="X"></a>
-  <a href="https://t.me/nefsi_abdelouahab"><img src="./assets/icon-telegram.svg" width="46" alt="Telegram"></a>
-  <a href="https://www.instagram.com/nefsi_abdelouahab/"><img src="./assets/icon-instagram.svg" width="46" alt="Instagram"></a>
-  <a href="https://www.facebook.com/nefsiabdelouahab"><img src="./assets/icon-facebook.svg" width="46" alt="Facebook"></a>
-  <a href="https://www.behance.net/nefsiabdelou"><img src="./assets/icon-behance.svg" width="46" alt="Behance"></a>
+  <a href="https://github.com/nefsi-abdelouahab?tab=repositories"><picture>
+    <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/nefsi-abdelouahab/nefsi-abdelouahab/output/activity-mobile.svg">
+    <img src="https://raw.githubusercontent.com/nefsi-abdelouahab/nefsi-abdelouahab/output/activity.svg" width="100%" alt="GitHub activity of nefsi-abdelouahab: contributions, streak, languages, and a snake eating the contribution graph">
+  </picture></a>
 </p>
 
 <p align="center">
-  Beyond code: voice over and video editing on <a href="https://www.instagram.com/nefsi_abdelouahab/">Instagram</a>, design on <a href="https://www.behance.net/nefsiabdelou">Behance</a>.
+  <a href="https://nefsi-abdelouahab.vercel.app/#services"><picture>
+    <source media="(max-width: 600px)" srcset="./assets/beyond-code-mobile.svg">
+    <img src="./assets/beyond-code.svg" width="100%" alt="Beyond code. A few more ways I create, powered by a lot of coffee.">
+  </picture></a>
+</p>
+
+<p align="center">
+  <a href="https://www.instagram.com/nefsi_abdelouahab/"><img src="./assets/service-voice-over.svg" width="270" alt="Voice over: Giving words a voice: narration, commercials and character reads with warmth and clarity"></a>
+  <a href="https://www.instagram.com/nefsi_abdelouahab/"><img src="./assets/service-video-editing.svg" width="270" alt="Video editing: Cutting raw footage into clean, polished videos with rhythm, clarity and purpose"></a>
+  <a href="https://www.behance.net/nefsiabdelou"><img src="./assets/service-design.svg" width="270" alt="Design: Designing visuals and interfaces that look sharp and feel effortless, from brand identities and posters to Figma prototypes"></a>
+</p>
+
+<p align="center">
+  <a href="mailto:nefsiabdelouahab@gmail.com"><picture>
+    <source media="(max-width: 600px)" srcset="./assets/contact-mobile.svg">
+    <img src="./assets/contact.svg" width="100%" alt="Ready to build something exceptional? Email me: nefsiabdelouahab@gmail.com">
+  </picture></a>
 </p>
 
 <p align="center">
