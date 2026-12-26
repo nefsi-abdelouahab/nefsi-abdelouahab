@@ -171,7 +171,8 @@ def check_workflow():
     check(len(snk) == 1, "needs exactly one Platane/snk step")
     check(len(publish) == 1 and publish[0]["with"].get("target_branch") == "output",
           "needs one publish step targeting the output branch")
-    written = {(st.get("with") or {}).get("path") for st in steps}  # every card step that writes a file
+    # every file a script step writes
+    written = {path for st in steps for path in re.findall(r"dist/[\w.-]+\.svg", st.get("run", ""))}
     outs = snk[0]["with"].get("outputs", "").split() if snk else []
     written |= {o.split("?")[0] for o in outs}
     readme = (REPO / "README.md").read_text(encoding="utf-8")
@@ -181,7 +182,7 @@ def check_workflow():
         q = urllib.parse.parse_qs(urllib.parse.urlsplit(o).query)
         if "color_dots" in q:
             check(len(q["color_dots"][0].split(",")) == 5, f"color_dots needs exactly 5 colours: {o}")
-    print(f"  ok   parsed; writes {', '.join(sorted(w.removeprefix('dist/') for w in written if w))}")
+    print(f"  ok   parsed; writes {', '.join(sorted(w.removeprefix('dist/') for w in written))}")
 
 
 def main():

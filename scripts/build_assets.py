@@ -81,8 +81,9 @@ SERIF, SCRIPT, MONO = Font("quintessential"), Font("lovers-quarrel"), Font("jetb
 class Svg:
     """One picture. Each glyph is defined once and placed with <use>."""
 
-    def __init__(self, name, width, height, title):
+    def __init__(self, name, width, height, title, shown=None):
         self.name, self.w, self.h, self.title = name, width, height, title
+        self.shown = shown or width  # the width it takes when the README gives none
         self.defs, self.body, self.css, self.used = [], [], "", {}
 
     def add(self, markup):
@@ -117,15 +118,17 @@ class Svg:
     def image(self, path, x, y, w, h, extra=""):
         self.add(f'<image href="{data_uri(path)}" x="{x}" y="{y}" width="{w}" height="{h}" {extra}/>')
 
-    def save(self):
+    def markup(self):
         glyphs = "".join(f'<path id="{k}" d="{d}"/>' for k, d in self.used.items())
-        text = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.w}" height="{self.h}" '
-                f'viewBox="0 0 {self.w} {self.h}" role="img" aria-labelledby="title">\n'
+        text = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.shown}" '
+                f'height="{self.h * self.shown / self.w:g}" viewBox="0 0 {self.w} {self.h}" role="img" aria-labelledby="title">\n'
                 f'<title id="title">{html.escape(self.title)}</title>\n'
                 f"<style>{self.css}@media (prefers-reduced-motion:reduce){{*{{animation:none!important}}}}</style>\n"
                 f'<defs>{glyphs}{"".join(self.defs)}</defs>\n' + "\n".join(self.body) + "\n</svg>\n")
-        (OUT / self.name).write_text(text, encoding="utf-8", newline="\n")
-        return len(text)
+        return text
+
+    def save(self, path=None):
+        (path or OUT / self.name).write_text(self.markup(), encoding="utf-8", newline="\n")
 
 
 def wrap(text, font, size, width):
@@ -345,33 +348,86 @@ def project(slug):
     svg.save()
 
 
-def button(name, label, primary=False):
-    # Narrow enough for the three buttons to share a phone's line.
-    width = round(SERIF.width(label, 17) + 30)
-    svg = Svg(f"link-{name}.svg", width, 44, label)
-    svg.defs.append('<radialGradient id="cta" cx=".5" cy=".5" r=".75"><stop stop-color="#950d0d"/>'
-                    '<stop offset=".5" stop-color="#620909"/><stop offset="1" stop-color="#2f0404"/></radialGradient>')
-    svg.add(f'<rect x=".5" y=".5" width="{width - 1}" height="43" rx="4" fill="{"url(#cta)" if primary else CANVAS}" '
-            f'stroke="#ffffff"/>')
-    svg.text(width / 2, 28, label, SERIF, 17, "#ffffff", "middle")
+def header(name, command, title, note=""):
+    """The top of a section whose cards are separate links."""
+    for suffix, width, x, size in (("", 846, 38, 38), ("-mobile", 390, 24, 36)):
+        lines = wrap(note, SERIF, 17, width - 2 * x) if note else []
+        svg = Svg(f"{name}{suffix}.svg", width, 116 + 24 * len(lines), title)
+        panel(svg)
+        glow(svg, "ember", width * 0.82, svg.h + 10, width * 0.45, 120, "#a00a12", 0.75)
+        svg.command(x, 40, command)
+        svg.text(x, 86, title, SERIF, size, PAPER)
+        svg.lines(x, 116, note, SERIF, 17, BODY, width - 2 * x, 24) if note else None
+        svg.add("</g>")
+        svg.save()
+
+
+def more_project(slug):
+    """A project without its summary: the cover, the title and the arrow."""
+    title = PROJECTS[slug]["title"]
+    svg = Svg(f"more-{slug}.svg", 410, 106, title)
+    panel(svg, 18, GLASS, 96)
+    svg.image(SOURCE / "covers" / f"{slug}.webp", 0, 0, 160, 96, 'preserveAspectRatio="xMidYMin slice"')
+    svg.add(f'<path d="M132 96L164 0V96Z" fill="{GLASS}"/><path d="M132 96L164 0" stroke="{FLARE}" stroke-width="1.6"/>')
+    svg.text(178, 42, "# project", MONO, 12, "#a5a8b2")
+    svg.text(178, 68, title, SERIF, 21, PAPER)
+    disc(svg, 378, 48)
+    svg.add("</g>")
+    svg.add(f'<rect x=".5" y=".5" width="409" height="95" rx="17.5" fill="none" stroke="{GLASS_BORDER}"/>')
+    svg.save()
+
+
+def service(entry):
+    svg = Svg(f"service-{entry['slug']}.svg", 270, 226, entry["title"])
+    panel(svg, 18, GLASS, 216)
+    svg.add(f'<circle cx="51" cy="51" r="25" fill="none" stroke="#d9d9d9" stroke-opacity=".2" stroke-width="6"/>')
+    svg.image(SOURCE / "ring.svg", 23, 23, 56, 56)
+    svg.image(SOURCE / "icons" / f"service-{entry['slug']}.svg", 40, 40, 22, 22)
+    disc(svg, 232, 51)
+    svg.text(24, 112, f"# {entry['title'].capitalize()}", MONO, 13.5, "#a5a8b2")
+    if svg.lines(24, 138, entry["description"], SERIF, 15.5, "#d3d5da", 226, 21) > 222:
+        raise SystemExit(f"service {entry['slug']}: the text does not fit its card")
+    svg.add("</g>")
+    svg.add(f'<rect x=".5" y=".5" width="269" height="215" rx="17.5" fill="none" stroke="{GLASS_BORDER}"/>')
     svg.save()
 
 
 def platform(name):
+    """A social icon. The gap to its neighbour is inside the picture, so seven share a phone's line."""
     glyph = PLATFORMS[name]
     x, y, w, h = map(float, glyph["viewBox"].split())
     scale = 26 / max(w, h)
-    svg = Svg(f"icon-{name}.svg", 60, 60, name)
-    svg.add(f'<rect x=".5" y=".5" width="59" height="59" rx="15" fill="{GLASS}" stroke="{GLASS_BORDER}"/>')
-    mask = ""
-    if glyph["cutouts"]:
-        svg.defs.append(f'<mask id="cut" maskUnits="userSpaceOnUse" x="{x}" y="{y}" width="{w}" height="{h}">'
-                        f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="#fff"/>'
-                        f'<path d="{"".join(glyph["cutouts"])}"/></mask>')
-        mask = ' mask="url(#cut)"'
-    svg.add(f'<g transform="translate({30 - (x + w / 2) * scale:.3f} {30 - (y + h / 2) * scale:.3f}) scale({scale:.5f})">'
-            f'<path d="{glyph["d"]}" fill="#ffffff"{mask}/></g>')
-    svg.save()
+    for suffix, shown in (("", 66), ("-mobile", 41)):
+        svg = Svg(f"icon-{name}{suffix}.svg", 66, 58, name, shown)
+        svg.add(f'<rect x="4.5" y=".5" width="57" height="57" rx="15" fill="{GLASS}" stroke="{GLASS_BORDER}"/>')
+        mask = ""
+        if glyph["cutouts"]:
+            svg.defs.append(f'<mask id="cut" maskUnits="userSpaceOnUse" x="{x}" y="{y}" width="{w}" height="{h}">'
+                            f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="#fff"/>'
+                            f'<path d="{"".join(glyph["cutouts"])}"/></mask>')
+            mask = ' mask="url(#cut)"'
+        svg.add(f'<g transform="translate({33 - (x + w / 2) * scale:.3f} {29 - (y + h / 2) * scale:.3f}) '
+                f'scale({scale:.5f})"><path d="{glyph["d"]}" fill="#ffffff"{mask}/></g>')
+        svg.save()
+
+
+def contact():
+    label, title = "Email me", PROFILE["ctaPrompt"]
+    for suffix, width, size in (("", 846, 38), ("-mobile", 390, 32)):
+        lines = wrap(title, SERIF, size, width - 60)
+        svg = Svg(f"contact{suffix}.svg", width, 196 + 38 * len(lines), title)
+        panel(svg)
+        glow(svg, "ember", width / 2, svg.h + 20, width * 0.55, 190, "#a00a12", 0.8)
+        middle = width / 2
+        svg.command(middle - MONO.width("$ cat ./contact-me.md", 13) / 2, 42, "cat ./contact-me.md")
+        y = svg.lines(middle, 92, title, SERIF, size, PAPER, width - 60, 38, "middle")
+        svg.defs.append('<radialGradient id="cta" cx=".5" cy=".5" r=".75"><stop stop-color="#950d0d"/>'
+                        '<stop offset=".5" stop-color="#620909"/><stop offset="1" stop-color="#2f0404"/></radialGradient>')
+        svg.add(f'<rect x="{middle - 75}" y="{y - 14}" width="150" height="46" rx="4" fill="url(#cta)" stroke="#ffffff"/>')
+        svg.text(middle, y + 15.5, label, SERIF, 20, "#ffffff", "middle")
+        svg.text(middle, y + 64, PROFILE["email"], MONO, 13, "#a5a8b2", "middle")
+        svg.add("</g>")
+        svg.save()
 
 
 def footer():
@@ -395,51 +451,47 @@ def readme():
                    f'    <img src="./assets/{name}.svg" width="100%" alt="{attribute(alt)}">\n  </picture>')
         return f'<p align="center">\n  {f"<a href={chr(34)}{href}{chr(34)}>{picture}</a>" if href else picture}\n</p>\n'
 
-    def heading(command):
-        return f"<h3><code>$ {command}</code></h3>\n"
+    def cards(entries, width):
+        """Linked pictures: (href, file, alt)."""
+        rows = "\n".join(f'  <a href="{href}"><img src="./assets/{name}.svg" width="{width}" alt="{attribute(alt)}"></a>'
+                         for href, name, alt in entries)
+        return f'<p align="center">\n{rows}\n</p>\n'
 
     links = CONTENT["links"]
     labels = {"linkedin": "LinkedIn", "email": "Email", "x": "X", "telegram": "Telegram", "instagram": "Instagram",
               "facebook": "Facebook", "behance": "Behance"}
+    # On one line: a space between two icons would push the last one to a second line on phones.
+    icons = "".join(f'<a href="{links[name]}"><picture><source media="(max-width: 600px)" '
+                    f'srcset="./assets/icon-{name}-mobile.svg"><img src="./assets/icon-{name}.svg" alt="{label}">'
+                    f'</picture></a>' for name, label in labels.items())
     skills_alt = " ".join(f"{c['name']}: {', '.join(t['name'] for t in c['technologies'])}." for c in CONTENT["skills"])
     experience_alt = " ".join(f"{e['role']}, {e['organization']}, {e['start']['year']} to "
                               f"{e['end']['year'] if e['end'] else 'present'}: {e['summary']}"
                               for e in CONTENT["experiences"])
-    cards = "\n".join(f'  <a href="{SITE}/projects/{slug}"><img src="./assets/project-{slug}.svg" width="410" '
-                      f'alt="{attribute(PROJECTS[slug]["title"] + ": " + PROJECTS[slug]["summary"])}"></a>'
-                      for slug in FEATURED)
-    others = " · ".join(f'<a href="{SITE}/projects/{p["slug"]}">{attribute(p["title"])}</a>'
-                        for p in CONTENT["projects"] if p["slug"] not in FEATURED)
-    icons = "\n".join(f'  <a href="{links[name]}"><img src="./assets/icon-{name}.svg" width="46" alt="{label}"></a>'
-                      for name, label in labels.items())
+    beyond = CONTENT["beyondCode"]
     output = f"https://raw.githubusercontent.com/{USER}/{USER}/output"
+
+    def page(slug):
+        return f"{SITE}/projects/{slug}"
 
     parts = [
         "<!-- Written by scripts/build_assets.py from scripts/source/content.json: edit those, not this file. -->\n",
         wide("hero", f"{PROFILE['name']}, {PROFILE['jobTitle']}. {PROFILE['headline']} Based in {PROFILE['location']}.",
              SITE),
-        f'<p align="center">\n  <a href="{SITE}"><img src="./assets/link-portfolio.svg" alt="View my portfolio"></a>\n'
-        f'  <a href="{links["linkedin"]}"><img src="./assets/link-linkedin.svg" alt="LinkedIn"></a>\n'
-        f'  <a href="{links["email"]}"><img src="./assets/link-email.svg" alt="Email me"></a>\n</p>\n',
+        f'<p align="center">{icons}</p>\n',
         wide("about", "About: Beyond the code. " + " ".join(PROFILE["bio"]), f"{SITE}/#about"),
         wide("skills", "Skills. " + skills_alt, f"{SITE}/skills"),
         wide("experience", "Experience. " + experience_alt, f"{SITE}/#experience"),
-        heading("cat ./projects.md"),
-        f'<p align="center">\n{cards}\n</p>\n',
-        f'<p align="center">\n  <b>More projects:</b> {others}\n</p>\n',
-        heading("git log --graph"),
-        f"<!-- Drawn every day by .github/workflows/snake.yml. -->\n"
-        f'<p align="center">\n  <img height="170" alt="GitHub statistics of {USER}" src="{output}/github-stats.svg">\n'
-        f'  <img height="170" alt="Languages most used in the public repositories of {USER}" '
-        f'src="{output}/github-top-langs.svg">\n</p>\n',
-        f'<p align="center">\n  <img alt="Contribution streak of {USER}" src="{output}/github-streak.svg">\n</p>\n',
-        f'<p align="center">\n  <picture>\n    <source media="(prefers-color-scheme: dark)" '
-        f'srcset="{output}/github-snake-dark.svg">\n    <img width="100%" alt="A snake eating the contribution graph of '
-        f'{USER}" src="{output}/github-snake.svg">\n  </picture>\n</p>\n',
-        heading("cat ./contact-me.md"),
-        f'<p align="center">\n{icons}\n</p>\n',
-        '<p align="center">\n  Beyond code: voice over and video editing on '
-        f'<a href="{links["instagram"]}">Instagram</a>, design on <a href="{links["behance"]}">Behance</a>.\n</p>\n',
+        wide("projects", "Projects", f"{SITE}/#projects"),
+        cards([(page(s), f"project-{s}", f"{PROJECTS[s]['title']}: {PROJECTS[s]['summary']}") for s in FEATURED], 410),
+        cards([(page(s), f"more-{s}", PROJECTS[s]["title"]) for s in PROJECTS if s not in FEATURED], 410),
+        "<!-- Drawn every day by .github/workflows/snake.yml (scripts/build_activity.py). -->\n"
+        + wide("activity", f"GitHub activity of {USER}: contributions, streak, languages, and a snake eating the "
+               "contribution graph", f"https://github.com/{USER}?tab=repositories").replace("./assets", output),
+        wide("beyond-code", f"{beyond['title']}. {beyond['intro']}", f"{SITE}/#services"),
+        cards([(s["href"], f"service-{s['slug']}", f"{s['title'].capitalize()}: {s['description']}")
+               for s in CONTENT["services"]], 270),
+        wide("contact", f"{PROFILE['ctaPrompt']} Email me: {PROFILE['email']}", links["email"]),
         f'<p align="center">\n  <img src="./assets/footer.svg" width="600" alt="{attribute(PROFILE["closing"]["text"])}">\n</p>\n',
     ]
     (ROOT / "README.md").write_text("\n".join(parts), encoding="utf-8", newline="\n")
@@ -447,17 +499,24 @@ def readme():
 
 def main():
     OUT.mkdir(exist_ok=True)
+    for path in OUT.glob("*.svg"):
+        path.unlink()
     hero()
     about()
     skills()
     experience()
     for slug in FEATURED:
         project(slug)
-    button("portfolio", "View my portfolio", primary=True)
-    button("linkedin", "LinkedIn")
-    button("email", "Email me")
+    for slug in PROJECTS:
+        if slug not in FEATURED:
+            more_project(slug)
+    header("projects", "cat ./projects.md", "Projects")
+    header("beyond-code", "cat ./beyond-code.md", CONTENT["beyondCode"]["title"], CONTENT["beyondCode"]["intro"])
+    for entry in CONTENT["services"]:
+        service(entry)
     for name in PLATFORMS:
         platform(name)
+    contact()
     footer()
     readme()
     for path in sorted(OUT.glob("*.svg")):

@@ -1,13 +1,6 @@
-# Generates the images README.md reads from the "output" branch:
-#   github-snake.svg / github-snake-dark.svg   the contribution-graph snake (Platane/snk)
-#   github-stats.svg / github-top-langs.svg    GitHub Readme Stats cards, generated here because the
-#                                              public github-readme-stats.vercel.app instance is paused
-#                                              and upstream recommends this action instead
-#   github-streak.svg                          the streak card, generated here with STATS_TOKEN because
-#                                              the hosted streak-stats.demolab.com card can only count
-#                                              public contributions
-# All five are published together in one push: ghaction-github-pages replaces the whole branch, so a
-# second workflow pushing to "output" would delete this one's files.
+# Draws the activity panel README.md reads from the "output" branch, once for desktop and once for phones:
+# contributions, streak, languages, and the contribution-graph snake (Platane/snk) inside it.
+# Everything uses the workflow's own GITHUB_TOKEN, which never expires: there is no personal token to renew.
 name: Generate profile images
 
 on:
@@ -18,6 +11,8 @@ on:
     branches: [main]
     paths:
       - .github/workflows/snake.yml
+      - scripts/build_activity.py
+      - scripts/build_assets.py
 
 permissions:
   contents: write # needed to push to the "output" branch
@@ -31,43 +26,31 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - name: Generate the snake SVGs
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install the text-shaping libraries
+        run: pip install fonttools==4.69.1 brotli==1.2.1 uharfbuzz==0.57.0
+
+      - name: Generate the snake
         uses: Platane/snk/svg-only@v3
         with:
           github_user_name: ${{ github.repository_owner }}
-          # The portfolio palette: crimson dots, with an ink snake on light pages and a paper one on dark pages.
           outputs: |
-            dist/github-snake.svg?color_snake=#171213&color_dots=#EBEDF0,#F3C4C2,#E08582,#D02321,#950D0D
-            dist/github-snake-dark.svg?palette=github-dark&color_snake=#F5F3F0&color_dots=#161B22,#480606,#790A0A,#B01313,#D02321
+            build/snake.svg?palette=github-dark&color_snake=#F5F3F0&color_dots=#2B2B2B,#480606,#790A0A,#B01313,#D02321
 
-      # fail_on_error stops the run instead of publishing a "Something went wrong" card, so a GitHub
-      # API hiccup leaves yesterday's cards on the output branch rather than replacing them.
-      - name: Generate the stats card
-        uses: stats-organization/github-readme-stats-action@v2
-        with:
-          card: stats
-          options: username=${{ github.repository_owner }}&show_icons=true&bg_color=000000&title_color=F5F3F0&text_color=B9BBC3&icon_color=E44F55&ring_color=D02321&border_color=343434&border_radius=20
-          path: dist/github-stats.svg
-          token: ${{ secrets.STATS_TOKEN }}
-          fail_on_error: "true"
-
-      - name: Generate the top-languages card
-        uses: stats-organization/github-readme-stats-action@v2
-        with:
-          card: top-langs
-          options: username=${{ github.repository_owner }}&layout=compact&langs_count=8&bg_color=000000&title_color=F5F3F0&text_color=B9BBC3&border_color=343434&border_radius=20
-          path: dist/github-top-langs.svg
-          token: ${{ secrets.STATS_TOKEN }}
-          fail_on_error: "true"
-
-      # Same colours as the card it replaces. The action exits with an error instead of writing an
-      # error card, so a failed fetch also leaves yesterday's card on the output branch.
-      - name: Generate the streak card
-        uses: DenverCoder1/github-readme-streak-stats@v1
-        with:
-          options: user=${{ github.repository_owner }}&background=000000&border=343434&stroke=343434&ring=D02321&fire=E44F55&currStreakNum=F5F3F0&sideNums=F5F3F0&currStreakLabel=E44F55&sideLabels=B9BBC3&dates=B9BBC3&border_radius=20
-          path: dist/github-streak.svg
-          token: ${{ secrets.STATS_TOKEN }}
+      # A failed request stops the run, so a GitHub hiccup leaves yesterday's panel in place.
+      - name: Draw the activity panel
+        run: |
+          mkdir -p dist
+          python scripts/build_activity.py --snake build/snake.svg --out dist/activity.svg --mobile dist/activity-mobile.svg
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Publish to the output branch
         uses: crazy-max/ghaction-github-pages@v5

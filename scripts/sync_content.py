@@ -40,13 +40,16 @@ def main():
     profile = home["profile"]
     content = {
         "profile": {k: profile[k] for k in ("name", "jobTitle", "headline", "bio", "location", "email", "closing",
-                                            "availability")},
+                                            "availability", "ctaPrompt")},
         "experiences": [{k: e[k] for k in ("role", "organization", "start", "end", "summary", "confidential")}
                         for e in home["experiences"]],
         "projects": [{k: p[k] for k in ("slug", "title", "summary")} for p in home["projects"]],
         "skills": [{"slug": c["slug"], "name": c["name"],
                     "technologies": [{"slug": t["slug"], "name": t["name"]} for t in c["technologies"]]}
                    for c in home["skills"]["categories"]],
+        "beyondCode": home["sectionCopy"]["services"],
+        "services": [{"slug": s["slug"], "title": s["title"], "description": s["description"],
+                      "href": s["link"]["href"]} for s in home["services"] if s["link"]],
         # WhatsApp is left out on purpose: its link is a phone number.
         "links": {link["platform"]: link["href"] for link in home["socialLinks"]["contact"]
                   if link["platform"] != "whatsapp"},
@@ -62,6 +65,7 @@ def main():
         (SOURCE / "icons" / f"{slug}.{'svg' if vector else 'webp'}").write_bytes(data)
 
     jobs += [(icon, t["icon"]["src"], t["slug"]) for c in home["skills"]["categories"] for t in c["technologies"]]
+    jobs += [(icon, s["icon"]["src"], f"service-{s['slug']}") for s in home["services"] if s["link"] and s["icon"]]
     with concurrent.futures.ThreadPoolExecutor(8) as pool:
         for done in [pool.submit(job[0], *job[1:]) for job in jobs]:
             done.result()

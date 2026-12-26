@@ -16,7 +16,8 @@
     "availability": {
       "open": true,
       "note": "Internship and research opportunities in AI"
-    }
+    },
+    "ctaPrompt": "Ready to build something exceptional?"
   },
   "experiences": [
     {
@@ -257,6 +258,30 @@
           "name": "Render"
         }
       ]
+    }
+  ],
+  "beyondCode": {
+    "title": "Beyond code",
+    "intro": "A few more ways I create, powered by a lot of coffee."
+  },
+  "services": [
+    {
+      "slug": "voice-over",
+      "title": "VOICE OVER",
+      "description": "Giving words a voice: narration, commercials and character reads with warmth and clarity",
+      "href": "https://www.instagram.com/nefsi_abdelouahab/"
+    },
+    {
+      "slug": "video-editing",
+      "title": "Video editing",
+      "description": "Cutting raw footage into clean, polished videos with rhythm, clarity and purpose",
+      "href": "https://www.instagram.com/nefsi_abdelouahab/"
+    },
+    {
+      "slug": "design",
+      "title": "Design",
+      "description": "Designing visuals and interfaces that look sharp and feel effortless, from brand identities and posters to Figma prototypes",
+      "href": "https://www.behance.net/nefsiabdelou"
     }
   ],
   "links": {
