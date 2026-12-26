@@ -40,7 +40,7 @@ def check_svgs():
             continue
         for pat, why in [(r"<script", "a script"), (r"<foreignObject", "foreignObject"), (r"@import", "@import"),
                          (r"@font-face", "a web font"), (r"(?:href|src)=\"(?:https?:)?//", "an external reference"),
-                         (r"url\((?!#)", "an external url()"), (r"<image", "a raster image")]:
+                         (r"url\((?!#)", "an external url()"), (r"<image href=\"(?!data:)", "an external image")]:
             if re.search(pat, text):
                 bad(f"{svg.name}: contains {why}, which does not load inside <img>")
         ids = re.findall(r'\bid="([^"]+)"', text)
@@ -67,8 +67,8 @@ class Scan(html.parser.HTMLParser):
             self.urls.append(a.get("src", ""))
         if tag == "source":
             self.urls.append(a.get("srcset", ""))
-            if not a.get("media", "").startswith("(prefers-color-scheme:"):
-                bad(f"<source> without a prefers-color-scheme media query: {a}")
+            if not a.get("media", "").startswith(("(prefers-color-scheme:", "(max-width:")):
+                bad(f"<source> without a colour-scheme or width media query: {a}")
         if tag == "a":
             self.urls.append(a.get("href", ""))
 
@@ -77,7 +77,7 @@ def check_readme():
     """Only tags GitHub keeps, alt text on every image, well-formed URLs, local assets present."""
     print("README")
     readme = (REPO / "README.md").read_text(encoding="utf-8")
-    allowed = {"p", "div", "img", "a", "picture", "source", "h2", "b", "i", "sub", "br", "details", "summary"}
+    allowed = {"p", "div", "img", "a", "picture", "source", "h3", "code", "b", "i", "sub", "br", "details", "summary"}
     banned = {"style", "script", "iframe", "svg", "link", "object", "embed", "form", "input", "button", "video"}
     s = Scan()
     s.feed(readme)

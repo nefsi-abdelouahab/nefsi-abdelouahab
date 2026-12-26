@@ -1,0 +1,272 @@
+{
+  "profile": {
+    "name": "Nefsi Abdelouahab",
+    "jobTitle": "AI Engineering / Software Development",
+    "headline": "Building intelligent systems and exploring how AI agents reason, make decisions, and become more reliable.",
+    "bio": [
+      "AI engineering student at ESI-SBA, exploring the reliability of autonomous systems.",
+      "I build software and investigate how intelligent agents reason, verify information, and fail."
+    ],
+    "location": "Timimoun, Algeria",
+    "email": "nefsiabdelouahab@gmail.com",
+    "closing": {
+      "eyebrow": "THE SETUP",
+      "text": "One laptop, one cup, infinite commits."
+    },
+    "availability": {
+      "open": true,
+      "note": "Internship and research opportunities in AI"
+    }
+  },
+  "experiences": [
+    {
+      "role": "Frontend & Mobile Developer",
+      "organization": "Logistics Management System",
+      "start": {
+        "year": 2026,
+        "month": null
+      },
+      "end": null,
+      "summary": "Build web interfaces with React and TypeScript and mobile features with React Native, as part of a development team working over an existing Laravel backend.",
+      "confidential": true
+    },
+    {
+      "role": "Full-Stack Developer",
+      "organization": "Freelance",
+      "start": {
+        "year": 2024,
+        "month": null
+      },
+      "end": null,
+      "summary": "Develop responsive web and mobile applications and database-driven products, from the interface to the API, with a focus on maintainable code and clear documentation.",
+      "confidential": false
+    },
+    {
+      "role": "Full-Stack Developer",
+      "organization": "Roeya (association)",
+      "start": {
+        "year": 2025,
+        "month": null
+      },
+      "end": null,
+      "summary": "Develop and maintain the team’s web applications with Next.js and Express.js, integrate APIs and build responsive interfaces.",
+      "confidential": false
+    }
+  ],
+  "projects": [
+    {
+      "slug": "lions-of-the-stage",
+      "title": "Lions of the stage",
+      "summary": "A modern platform built with Next.js and Express. Users can explore news, videos, events, projects, and artist profiles. Admins can manage all content and site settings. Features include responsive design, fast performance, SEO optimization, and Dark Mode."
+    },
+    {
+      "slug": "presencia",
+      "title": "Presencia",
+      "summary": "Attendance system built around real institutional workflows: QR-based and manual tracking, real-time monitoring and justification workflows."
+    },
+    {
+      "slug": "khdamli",
+      "title": "Khdamli",
+      "summary": "Mobile platform connecting clients with skilled service providers in Algeria; implemented service listings, job requests and user workflows, with a focus on performance and maintainability."
+    },
+    {
+      "slug": "roeya",
+      "title": "Roeya",
+      "summary": "Modern media platform for news and multimedia content; developed frontend and backend functionality with a focus on content management, search and filtering."
+    },
+    {
+      "slug": "basmatak",
+      "title": "Basmatak",
+      "summary": "A volunteering platform where organizations publish real tasks and volunteers complete them to earn verified experience they can share. Winner of 1st place at the National Innovation and Creativity Hackathon in Timimoun."
+    },
+    {
+      "slug": "when-tools-lie",
+      "title": "Able to Check, Not Inclined To",
+      "summary": "A pre-registered study of whether AI agents check tool results that may be wrong. The models detect most errors when asked to look for them, and rarely check when nobody asks."
+    },
+    {
+      "slug": "classical-world-model",
+      "title": "Classical World Model",
+      "summary": "Can a world model work without neural networks? Classical machine-learning models learn the game of Pong, then play it forward from their own predictions until they lose the real ball."
+    },
+    {
+      "slug": "reading-stars",
+      "title": "Reading Stars",
+      "summary": "The website and judging platform of a youth reading competition in Timimoun, from registration to scores, qualification and final results."
+    },
+    {
+      "slug": "smart-meter-theft-watchdog",
+      "title": "Smart Meter Theft Watchdog",
+      "summary": "A machine-learning system that ranks smart meters by theft risk, so inspectors check the most suspicious ones first. It learns from about 10% labelled meters: in the final test, 69 of its top 100 suspects were real thieves."
+    },
+    {
+      "slug": "portfolio",
+      "title": "Portfolio & Nabih",
+      "summary": "This website: a bilingual portfolio whose content is managed from a separate dashboard, with Nabih, a small animated assistant that answers questions about my work."
+    }
+  ],
+  "skills": [
+    {
+      "slug": "frontend",
+      "name": "Frontend",
+      "technologies": [
+        {
+          "slug": "html5",
+          "name": "HTML5"
+        },
+        {
+          "slug": "css3",
+          "name": "CSS3"
+        },
+        {
+          "slug": "javascript",
+          "name": "JavaScript"
+        },
+        {
+          "slug": "typescript",
+          "name": "TypeScript"
+        },
+        {
+          "slug": "react",
+          "name": "React"
+        },
+        {
+          "slug": "nextjs",
+          "name": "Next.js"
+        },
+        {
+          "slug": "react-native",
+          "name": "React Native"
+        },
+        {
+          "slug": "tailwind-css",
+          "name": "Tailwind CSS"
+        }
+      ]
+    },
+    {
+      "slug": "backend",
+      "name": "Backend",
+      "technologies": [
+        {
+          "slug": "nodejs",
+          "name": "Node.js"
+        },
+        {
+          "slug": "express",
+          "name": "Express"
+        },
+        {
+          "slug": "nestjs",
+          "name": "NestJS"
+        },
+        {
+          "slug": "django",
+          "name": "Django"
+        },
+        {
+          "slug": "rest-apis",
+          "name": "REST APIs"
+        },
+        {
+          "slug": "websockets",
+          "name": "WebSockets"
+        },
+        {
+          "slug": "mongodb",
+          "name": "MongoDB"
+        },
+        {
+          "slug": "postgresql",
+          "name": "PostgreSQL"
+        }
+      ]
+    },
+    {
+      "slug": "ai",
+      "name": "AI",
+      "technologies": [
+        {
+          "slug": "artificial-intelligence",
+          "name": "Artificial intelligence"
+        },
+        {
+          "slug": "agentic-ai",
+          "name": "Agentic AI"
+        },
+        {
+          "slug": "retrieval-augmented-generation",
+          "name": "Retrieval-Augmented Generation"
+        },
+        {
+          "slug": "machine-learning",
+          "name": "Machine learning"
+        },
+        {
+          "slug": "data-science",
+          "name": "Data Science"
+        },
+        {
+          "slug": "python",
+          "name": "Python"
+        },
+        {
+          "slug": "scikit-learn",
+          "name": "scikit-learn"
+        },
+        {
+          "slug": "jupyter",
+          "name": "Jupyter"
+        }
+      ]
+    },
+    {
+      "slug": "tools",
+      "name": "Tools",
+      "technologies": [
+        {
+          "slug": "git",
+          "name": "Git"
+        },
+        {
+          "slug": "github",
+          "name": "GitHub"
+        },
+        {
+          "slug": "jira",
+          "name": "Jira"
+        },
+        {
+          "slug": "claude-code",
+          "name": "Claude Code"
+        },
+        {
+          "slug": "docker",
+          "name": "Docker"
+        },
+        {
+          "slug": "supabase",
+          "name": "Supabase"
+        },
+        {
+          "slug": "vercel",
+          "name": "Vercel"
+        },
+        {
+          "slug": "render",
+          "name": "Render"
+        }
+      ]
+    }
+  ],
+  "links": {
+    "github": "https://github.com/nefsi-abdelouahab",
+    "behance": "https://www.behance.net/nefsiabdelou",
+    "email": "mailto:nefsiabdelouahab@gmail.com",
+    "linkedin": "https://www.linkedin.com/in/nefsi-abdelouahab-11713228a/",
+    "x": "https://x.com/F_a_i_l_a2005",
+    "instagram": "https://www.instagram.com/nefsi_abdelouahab/",
+    "facebook": "https://www.facebook.com/nefsiabdelouahab",
+    "telegram": "https://t.me/nefsi_abdelouahab"
+  }
+}
