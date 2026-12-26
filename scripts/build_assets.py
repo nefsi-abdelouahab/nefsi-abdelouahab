@@ -121,7 +121,8 @@ class Svg:
     def markup(self):
         glyphs = "".join(f'<path id="{k}" d="{d}"/>' for k, d in self.used.items())
         text = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.shown}" '
-                f'height="{self.h * self.shown / self.w:g}" viewBox="0 0 {self.w} {self.h}" role="img" aria-labelledby="title">\n'
+                f'height="{self.h * self.shown / self.w:g}" viewBox="0 0 {self.w} {self.h}" '
+                f'preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="title">\n'
                 f'<title id="title">{html.escape(self.title)}</title>\n'
                 f"<style>{self.css}@media (prefers-reduced-motion:reduce){{*{{animation:none!important}}}}</style>\n"
                 f'<defs>{glyphs}{"".join(self.defs)}</defs>\n' + "\n".join(self.body) + "\n</svg>\n")
@@ -148,11 +149,31 @@ def data_uri(path):
     return f"data:{kind};base64,{base64.b64encode(path.read_bytes()).decode()}"
 
 
-def panel(svg, radius=20, fill=CANVAS, height=None):
-    """A black rounded page: everything drawn after it, in one clipped group."""
-    height = height or svg.h
-    svg.defs.append(f'<clipPath id="page"><rect width="{svg.w}" height="{height}" rx="{radius}"/></clipPath>')
-    svg.add(f'<g clip-path="url(#page)"><rect width="{svg.w}" height="{height}" fill="{fill}"/>')
+# The README stacks the pictures without gaps, so together they are one black board. A picture's margins are
+# part of its drawing, and its red glow has to end inside it: a glow cut by an edge shows where pictures meet.
+def panel(svg, radius=0, fill=CANVAS, width=None, height=None):
+    """A page: everything drawn after it, in one clipped group."""
+    width, height = width or svg.w, height or svg.h
+    shape = radius if isinstance(radius, str) else f'<rect width="{width}" height="{height}" rx="{radius}"/>'
+    svg.defs.append(f'<clipPath id="page">{shape}</clipPath>')
+    svg.add(f'<g clip-path="url(#page)"><rect width="{width}" height="{height}" fill="{fill}"/>')
+
+
+def rounded(width, height, top):
+    """The outline of the board's first or last picture."""
+    return (f'<path d="M0 {height}V20A20 20 0 0 1 20 0H{width - 20}A20 20 0 0 1 {width} 20V{height}Z"/>' if top else
+            f'<path d="M0 0H{width}V{height - 20}A20 20 0 0 1 {width - 20} {height}H20A20 20 0 0 1 0 {height - 20}Z"/>')
+
+
+SIDE = 105  # extra board on each side of a card that has a medium line for itself
+
+
+def inset(name, width, height, title, x=14, y=14):
+    """A card with its margins on the board; close it with `</g>`."""
+    svg = Svg(name, width + 2 * x, height + 2 * y, title)
+    svg.add(f'<rect x="-{SIDE}" width="{svg.w + 2 * SIDE}" height="{svg.h}" fill="{CANVAS}"/>'
+            f'<g transform="translate({x} {y})">')
+    return svg
 
 
 def glow(svg, name, cx, cy, rx, ry, colour="#a00a12", opacity=0.6):
@@ -185,7 +206,7 @@ def hero():
 
     svg = Svg("hero.svg", 846, 476, title)
     svg.css = pulse
-    panel(svg)
+    panel(svg, rounded(846, 476, True))
     svg.image(SOURCE / "hero.webp", 0, 0, 846, 476.2)
     glow(svg, "spark", 426.5, 124, 150, 46, "#ff3a2a", 0.55)
     svg.defs.append(fade.format(".72", ".93", ".75"))
@@ -201,7 +222,7 @@ def hero():
 
     svg = Svg("hero-mobile.svg", 390, 600, title)
     svg.css = pulse
-    panel(svg)
+    panel(svg, rounded(390, 600, True))
     svg.image(SOURCE / "hero.webp", -286, 20, 960, 540.3)
     glow(svg, "spark", 198, 161, 150, 46, "#ff3a2a", 0.55)
     svg.defs.append(fade.format(".5", ".78", ".82"))
@@ -262,16 +283,18 @@ def skills():
         if w > 400:
             disc(svg, x + w - 34, y + h / 2)
 
-    svg = Svg("skills.svg", 846, 384, f"Skills. {names}")
-    atlas(svg, 338, 384)
+    svg = inset("skills.svg", 818, 372, f"Skills. {names}", y=20)
+    atlas(svg, 327, 372)
     for i, category in enumerate(CONTENT["skills"]):
-        card(svg, category, 358, i * 99, 488, 87, 32, 49)
+        card(svg, category, 347, i * 96, 471, 84, 31, 47)
+    svg.add("</g>")
     svg.save()
 
-    svg = Svg("skills-mobile.svg", 390, 459 + 3 * 104 + 90, f"Skills. {names}")
-    atlas(svg, 390, 443)
+    svg = inset("skills-mobile.svg", 362, 411 + 16 + 3 * 100 + 86, f"Skills. {names}", y=20)
+    atlas(svg, 362, 411)
     for i, category in enumerate(CONTENT["skills"]):
-        card(svg, category, 0, 459 + i * 104, 390, 90, 32, 46)
+        card(svg, category, 0, 427 + i * 100, 362, 86, 30, 42.5)
+    svg.add("</g>")
     svg.save()
 
 
@@ -306,7 +329,7 @@ def experience():
     svg = Svg("experience.svg", 846, 420, title)
     svg.defs.append(halo)
     panel(svg)
-    glow(svg, "ember", 423, 240, 400, 200, "#a00a12", 0.7)
+    glow(svg, "ember", 423, 212, 410, 205, "#a00a12", 0.7)
     svg.command(38, 46, "cat ./experience.md")
     places = ((146, 242, -6), (424, 250, 4), (700, 240, -4))
     for entry, (cx, cy, tilt) in zip(CONTENT["experiences"], places, strict=True):
@@ -321,7 +344,7 @@ def experience():
     svg = Svg("experience-mobile.svg", 390, 900, title)
     svg.defs.append(halo)
     panel(svg)
-    glow(svg, "ember", 195, 460, 300, 440, "#a00a12", 0.7)
+    glow(svg, "ember", 195, 455, 300, 435, "#a00a12", 0.7)
     svg.command(24, 40, "cat ./experience.md")
     for entry, (cx, cy, tilt) in zip(CONTENT["experiences"], ((188, 192, -4), (202, 464, 4), (188, 736, -3)), strict=True):
         paper(svg, entry, cx, cy, 318, 250, tilt)
@@ -329,11 +352,25 @@ def experience():
     svg.save()
 
 
+def save_card(svg, shown):
+    """The same drawing `shown` pixels wide beside its neighbours, then alone on a phone's line and on a medium one."""
+    svg.shown = shown
+    svg.save()
+    save_alone(svg, svg.name.replace(".svg", ""))
+
+
+def save_alone(svg, name):
+    svg.shown = 846
+    svg.save(OUT / f"{name}-mobile.svg")
+    text = svg.markup().replace(f'viewBox="0 0 {svg.w} ', f'viewBox="-{SIDE} 0 {svg.w + 2 * SIDE} ')
+    text = text.replace(f'height="{svg.h * 846 / svg.w:g}"', f'height="{svg.h * 846 / (svg.w + 2 * SIDE):g}"', 1)
+    (OUT / f"{name}-medium.svg").write_text(text, encoding="utf-8", newline="\n")
+
+
 def project(slug):
     entry = PROJECTS[slug]
-    # The last 10 px stay empty: the space between two rows of cards.
-    svg = Svg(f"project-{slug}.svg", 410, 462, entry["title"])
-    panel(svg, 21, SLATE, 452)
+    svg = inset(f"project-{slug}.svg", 410, 452, entry["title"])
+    panel(svg, 21, SLATE, 410, 452)
     svg.image(SOURCE / "covers" / f"{slug}.webp", 0, 0, 410, 262, 'preserveAspectRatio="xMinYMin slice"')
     # The website's slanted panel and its red rule.
     svg.add(f'<path d="M0 262L410 182V452H0Z" fill="{SLATE}"/><path d="M0 262L410 182" stroke="{FLARE}" stroke-width="1.6"/>')
@@ -344,8 +381,8 @@ def project(slug):
         raise SystemExit(f"project {slug}: the summary does not fit its card")
     svg.add("</g>")
     # An outline, or a white cover would have no edge on a white page.
-    svg.add(f'<rect x=".5" y=".5" width="409" height="451" rx="20.5" fill="none" stroke="#4a4c55"/>')
-    svg.save()
+    svg.add(f'<rect x=".5" y=".5" width="409" height="451" rx="20.5" fill="none" stroke="#4a4c55"/></g>')
+    save_card(svg, 423)
 
 
 def header(name, command, title, note=""):
@@ -354,7 +391,7 @@ def header(name, command, title, note=""):
         lines = wrap(note, SERIF, 17, width - 2 * x) if note else []
         svg = Svg(f"{name}{suffix}.svg", width, 116 + 24 * len(lines), title)
         panel(svg)
-        glow(svg, "ember", width * 0.82, svg.h + 10, width * 0.45, 120, "#a00a12", 0.75)
+        glow(svg, "ember", width * 0.7, svg.h / 2, width * 0.42, svg.h / 2, "#a00a12", 0.6)
         svg.command(x, 40, command)
         svg.text(x, 86, title, SERIF, size, PAPER)
         svg.lines(x, 116, note, SERIF, 17, BODY, width - 2 * x, 24) if note else None
@@ -365,49 +402,64 @@ def header(name, command, title, note=""):
 def more_project(slug):
     """A project without its summary: the cover, the title and the arrow."""
     title = PROJECTS[slug]["title"]
-    svg = Svg(f"more-{slug}.svg", 410, 106, title)
-    panel(svg, 18, GLASS, 96)
+    svg = inset(f"more-{slug}.svg", 410, 96, title)
+    panel(svg, 18, GLASS, 410, 96)
     svg.image(SOURCE / "covers" / f"{slug}.webp", 0, 0, 160, 96, 'preserveAspectRatio="xMidYMin slice"')
     svg.add(f'<path d="M132 96L164 0V96Z" fill="{GLASS}"/><path d="M132 96L164 0" stroke="{FLARE}" stroke-width="1.6"/>')
     svg.text(178, 42, "# project", MONO, 12, "#a5a8b2")
     svg.text(178, 68, title, SERIF, 21, PAPER)
     disc(svg, 378, 48)
     svg.add("</g>")
-    svg.add(f'<rect x=".5" y=".5" width="409" height="95" rx="17.5" fill="none" stroke="{GLASS_BORDER}"/>')
-    svg.save()
+    svg.add(f'<rect x=".5" y=".5" width="409" height="95" rx="17.5" fill="none" stroke="{GLASS_BORDER}"/></g>')
+    save_card(svg, 423)
 
 
 def service(entry):
-    svg = Svg(f"service-{entry['slug']}.svg", 270, 226, entry["title"])
-    panel(svg, 18, GLASS, 216)
-    svg.add(f'<circle cx="51" cy="51" r="25" fill="none" stroke="#d9d9d9" stroke-opacity=".2" stroke-width="6"/>')
-    svg.image(SOURCE / "ring.svg", 23, 23, 56, 56)
-    svg.image(SOURCE / "icons" / f"service-{entry['slug']}.svg", 40, 40, 22, 22)
-    disc(svg, 232, 51)
-    svg.text(24, 112, f"# {entry['title'].capitalize()}", MONO, 13.5, "#a5a8b2")
-    if svg.lines(24, 138, entry["description"], SERIF, 15.5, "#d3d5da", 226, 21) > 222:
-        raise SystemExit(f"service {entry['slug']}: the text does not fit its card")
-    svg.add("</g>")
-    svg.add(f'<rect x=".5" y=".5" width="269" height="215" rx="17.5" fill="none" stroke="{GLASS_BORDER}"/>')
-    svg.save()
+    label = f"# {entry['title'].capitalize()}"
+    for suffix, w, h, shown, text in (("", 270, 216, 282, (24, 112, 226)), ("-mobile", 410, 138, 846, (104, 38, 250))):
+        svg = inset(f"service-{entry['slug']}{suffix}.svg", w, h, entry["title"])
+        svg.shown = shown
+        panel(svg, 18, GLASS, w, h)
+        svg.add('<circle cx="51" cy="51" r="25" fill="none" stroke="#d9d9d9" stroke-opacity=".2" stroke-width="6"/>')
+        svg.image(SOURCE / "ring.svg", 23, 23, 56, 56)
+        svg.image(SOURCE / "icons" / f"service-{entry['slug']}.svg", 40, 40, 22, 22)
+        disc(svg, w - 34, 51)
+        x, y, width = text
+        svg.text(x, y, label, MONO, 13.5, "#a5a8b2")
+        if svg.lines(x, y + 26, entry["description"], SERIF, 15.5, "#d3d5da", width, 21) > h + 7:
+            raise SystemExit(f"service {entry['slug']}: the text does not fit its card")
+        svg.add("</g>")
+        svg.add(f'<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="17.5" fill="none" stroke="{GLASS_BORDER}"/></g>')
+        save_alone(svg, f"service-{entry['slug']}") if suffix else svg.save()
+
+
+PAD, ICON = 4.5, 13  # percent of the line: 2 pads and 7 icons
 
 
 def platform(name):
-    """A social icon. The gap to its neighbour is inside the picture, so seven share a phone's line."""
+    """A social icon, with the space around it. Seven of them and a pad on each side fill a line (see `readme`)."""
     glyph = PLATFORMS[name]
     x, y, w, h = map(float, glyph["viewBox"].split())
     scale = 26 / max(w, h)
-    for suffix, shown in (("", 66), ("-mobile", 41)):
-        svg = Svg(f"icon-{name}{suffix}.svg", 66, 58, name, shown)
-        svg.add(f'<rect x="4.5" y=".5" width="57" height="57" rx="15" fill="{GLASS}" stroke="{GLASS_BORDER}"/>')
+    for suffix, width in (("", 110), ("-mobile", 64)):
+        svg = Svg(f"icon-{name}{suffix}.svg", width, 82, name)
+        svg.add(f'<rect width="{width}" height="82" fill="{CANVAS}"/>'
+                f'<rect x="{width / 2 - 28.5}" y="12.5" width="57" height="57" rx="15" fill="{GLASS}" stroke="{GLASS_BORDER}"/>')
         mask = ""
         if glyph["cutouts"]:
             svg.defs.append(f'<mask id="cut" maskUnits="userSpaceOnUse" x="{x}" y="{y}" width="{w}" height="{h}">'
                             f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="#fff"/>'
                             f'<path d="{"".join(glyph["cutouts"])}"/></mask>')
             mask = ' mask="url(#cut)"'
-        svg.add(f'<g transform="translate({33 - (x + w / 2) * scale:.3f} {29 - (y + h / 2) * scale:.3f}) '
+        svg.add(f'<g transform="translate({width / 2 - (x + w / 2) * scale:.3f} {41 - (y + h / 2) * scale:.3f}) '
                 f'scale({scale:.5f})"><path d="{glyph["d"]}" fill="#ffffff"{mask}/></g>')
+        svg.save()
+
+
+def pads():
+    for suffix, width in (("", 110), ("-mobile", 64)):
+        svg = Svg(f"pad{suffix}.svg", round(width * PAD / ICON, 3), 82, "")
+        svg.add(f'<rect width="100%" height="82" fill="{CANVAS}"/>')
         svg.save()
 
 
@@ -417,7 +469,7 @@ def contact():
         lines = wrap(title, SERIF, size, width - 60)
         svg = Svg(f"contact{suffix}.svg", width, 196 + 38 * len(lines), title)
         panel(svg)
-        glow(svg, "ember", width / 2, svg.h + 20, width * 0.55, 190, "#a00a12", 0.8)
+        glow(svg, "ember", width / 2, svg.h / 2, width * 0.5, svg.h / 2, "#a00a12", 0.8)
         middle = width / 2
         svg.command(middle - MONO.width("$ cat ./contact-me.md", 13) / 2, 42, "cat ./contact-me.md")
         y = svg.lines(middle, 92, title, SERIF, size, PAPER, width - 60, 38, "middle")
@@ -431,14 +483,15 @@ def contact():
 
 
 def footer():
-    svg = Svg("footer.svg", 600, 150, PROFILE["closing"]["text"])
-    panel(svg)
-    glow(svg, "ember", 300, 160, 330, 110, "#a00a12", 0.8)
-    svg.image(SOURCE / "logo.webp", 274, 14, 52, 52)
-    svg.text(300, 94, PROFILE["closing"]["text"], SERIF, 24, PAPER, "middle")
-    svg.text(300, 124, PROFILE["name"], SCRIPT, 26, "#ffffff", "middle")
-    svg.add("</g>")
-    svg.save()
+    for suffix, width in (("", 846), ("-mobile", 390)):
+        svg, middle = Svg(f"footer{suffix}.svg", width, 170, PROFILE["closing"]["text"]), width / 2
+        panel(svg, rounded(width, 170, False))
+        svg.add(f'<rect x="{width * .2}" y="8" width="{width * .6}" height="1" fill="{GLASS_BORDER}"/>')
+        svg.image(SOURCE / "logo.webp", middle - 26, 28, 52, 52)
+        svg.text(middle, 108, PROFILE["closing"]["text"], SERIF, 24, PAPER, "middle")
+        svg.text(middle, 138, PROFILE["name"], SCRIPT, 26, "#ffffff", "middle")
+        svg.add("</g>")
+        svg.save()
 
 
 # ── README ─────────────────────────────────────────────────────────────────────────────────────────
@@ -446,24 +499,25 @@ def readme():
     def attribute(text):
         return html.escape(text, quote=True)
 
-    def wide(name, alt, href=None):
-        picture = (f'<picture>\n    <source media="(max-width: 600px)" srcset="./assets/{name}-mobile.svg">\n'
-                   f'    <img src="./assets/{name}.svg" width="100%" alt="{attribute(alt)}">\n  </picture>')
-        return f'<p align="center">\n  {f"<a href={chr(34)}{href}{chr(34)}>{picture}</a>" if href else picture}\n</p>\n'
+    def picture(name, alt, href=None, width="", medium=False):
+        """The phone version up to 1011 px of window; `medium`: another one until GitHub's column is at its widest."""
+        image = (f'<picture><source media="(max-width: 1011px)" srcset="./assets/{name}-mobile.svg">'
+                 f'{f"""<source media="(max-width: 1299px)" srcset="./assets/{name}-medium.svg">""" if medium else ""}'
+                 f'<img align="top" src="./assets/{name}.svg"{width and f' width="{width}"'} alt="{attribute(alt)}"></picture>')
+        return f'<a href="{href}">{image}</a>' if href else image
 
-    def cards(entries, width):
-        """Linked pictures: (href, file, alt)."""
-        rows = "\n".join(f'  <a href="{href}"><img src="./assets/{name}.svg" width="{width}" alt="{attribute(alt)}"></a>'
-                         for href, name, alt in entries)
-        return f'<p align="center">\n{rows}\n</p>\n'
+    def wide(name, alt, href=None):
+        return picture(name, alt, href, "100%")
+
+    def cards(entries):
+        """Linked pictures (href, file, alt) with nothing between them, or they would not share a line."""
+        return "".join(picture(name, alt, href, medium=True) for href, name, alt in entries)
 
     links = CONTENT["links"]
     labels = {"linkedin": "LinkedIn", "email": "Email", "x": "X", "telegram": "Telegram", "instagram": "Instagram",
               "facebook": "Facebook", "behance": "Behance"}
-    # On one line: a space between two icons would push the last one to a second line on phones.
-    icons = "".join(f'<a href="{links[name]}"><picture><source media="(max-width: 600px)" '
-                    f'srcset="./assets/icon-{name}-mobile.svg"><img src="./assets/icon-{name}.svg" alt="{label}">'
-                    f'</picture></a>' for name, label in labels.items())
+    pad = picture("pad", "", width=f"{PAD}%")
+    icons = pad + "".join(picture(f"icon-{name}", label, links[name], f"{ICON}%") for name, label in labels.items()) + pad
     skills_alt = " ".join(f"{c['name']}: {', '.join(t['name'] for t in c['technologies'])}." for c in CONTENT["skills"])
     experience_alt = " ".join(f"{e['role']}, {e['organization']}, {e['start']['year']} to "
                               f"{e['end']['year'] if e['end'] else 'present'}: {e['summary']}"
@@ -475,26 +529,28 @@ def readme():
         return f"{SITE}/projects/{slug}"
 
     parts = [
-        "<!-- Written by scripts/build_assets.py from scripts/source/content.json: edit those, not this file. -->\n",
         wide("hero", f"{PROFILE['name']}, {PROFILE['jobTitle']}. {PROFILE['headline']} Based in {PROFILE['location']}.",
              SITE),
-        f'<p align="center">{icons}</p>\n',
+        icons,
         wide("about", "About: Beyond the code. " + " ".join(PROFILE["bio"]), f"{SITE}/#about"),
         wide("skills", "Skills. " + skills_alt, f"{SITE}/skills"),
         wide("experience", "Experience. " + experience_alt, f"{SITE}/#experience"),
         wide("projects", "Projects", f"{SITE}/#projects"),
-        cards([(page(s), f"project-{s}", f"{PROJECTS[s]['title']}: {PROJECTS[s]['summary']}") for s in FEATURED], 410),
-        cards([(page(s), f"more-{s}", PROJECTS[s]["title"]) for s in PROJECTS if s not in FEATURED], 410),
-        "<!-- Drawn every day by .github/workflows/snake.yml (scripts/build_activity.py). -->\n"
-        + wide("activity", f"GitHub activity of {USER}: contributions, streak, languages, and a snake eating the "
+        cards([(page(s), f"project-{s}", f"{PROJECTS[s]['title']}: {PROJECTS[s]['summary']}") for s in FEATURED]),
+        cards([(page(s), f"more-{s}", PROJECTS[s]["title"]) for s in PROJECTS if s not in FEATURED]),
+        wide("activity", f"GitHub activity of {USER}: contributions, streak, languages, and a snake eating the "
                "contribution graph", f"https://github.com/{USER}?tab=repositories").replace("./assets", output),
         wide("beyond-code", f"{beyond['title']}. {beyond['intro']}", f"{SITE}/#services"),
         cards([(s["href"], f"service-{s['slug']}", f"{s['title'].capitalize()}: {s['description']}")
-               for s in CONTENT["services"]], 270),
+               for s in CONTENT["services"]]),
         wide("contact", f"{PROFILE['ctaPrompt']} Email me: {PROFILE['email']}", links["email"]),
-        f'<p align="center">\n  <img src="./assets/footer.svg" width="600" alt="{attribute(PROFILE["closing"]["text"])}">\n</p>\n',
+        wide("footer", PROFILE["closing"]["text"]),
     ]
-    (ROOT / "README.md").write_text("\n".join(parts), encoding="utf-8", newline="\n")
+    # One paragraph: a second one, or a blank line, would open a gap in the board.
+    text = ("<!-- Written by scripts/build_assets.py from scripts/source/content.json: edit those, not this file.\n"
+            "     The activity panel is drawn every day by .github/workflows/snake.yml. -->\n\n"
+            '<p align="center">\n' + "\n".join(parts) + "\n</p>\n")
+    (ROOT / "README.md").write_text(text, encoding="utf-8", newline="\n")
 
 
 def main():
@@ -516,6 +572,7 @@ def main():
         service(entry)
     for name in PLATFORMS:
         platform(name)
+    pads()
     contact()
     footer()
     readme()

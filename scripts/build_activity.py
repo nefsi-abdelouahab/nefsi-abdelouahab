@@ -130,7 +130,7 @@ def draw(data, snake_path, today, mobile):
     if mobile:
         svg = Svg("activity-mobile.svg", 390, 698, title)
         panel(svg)
-        glow(svg, "ember", 195, 700, 260, 200, "#a00a12", 0.7)
+        glow(svg, "ember", 195, 349, 230, 345, "#a00a12", 0.8)
         svg.command(24, 42, "git log --graph")
         card(svg, 24, 64, 342, 156, CRIMSON, "#6b422e")
         ring(svg, 98, 142, 50, current, share)
@@ -145,7 +145,7 @@ def draw(data, snake_path, today, mobile):
     else:
         svg = Svg("activity.svg", 846, 606, title)
         panel(svg)
-        glow(svg, "ember", 423, 600, 480, 230, "#a00a12", 0.7)
+        glow(svg, "ember", 423, 303, 450, 300, "#a00a12", 0.8)
         svg.command(38, 46, "git log --graph")
         card(svg, 38, 70, 236, 292, CRIMSON, "#6b422e")
         ring(svg, 156, 156, 58, current, share)

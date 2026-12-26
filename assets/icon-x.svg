@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="66" height="58" viewBox="0 0 66 58" role="img" aria-labelledby="title">
+<svg xmlns="http://www.w3.org/2000/svg" width="110" height="82" viewBox="0 0 110 82" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="title">
 <title id="title">x</title>
 <style>@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
 <defs></defs>
-<rect x="4.5" y=".5" width="57" height="57" rx="15" fill="#1a1a1a" stroke="#343434"/>
-<g transform="translate(20.000 16.000) scale(1.08333)"><path d="M14.234 10.162L22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299l-.929-1.329L3.076 1.56h3.182l5.965 8.532l.929 1.329l7.754 11.09h-3.182z" fill="#ffffff"/></g>
+<rect width="110" height="82" fill="#000000"/><rect x="26.5" y="12.5" width="57" height="57" rx="15" fill="#1a1a1a" stroke="#343434"/>
+<g transform="translate(42.000 28.000) scale(1.08333)"><path d="M14.234 10.162L22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299l-.929-1.329L3.076 1.56h3.182l5.965 8.532l.929 1.329l7.754 11.09h-3.182z" fill="#ffffff"/></g>
 </svg>

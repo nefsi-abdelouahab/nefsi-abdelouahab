@@ -88,7 +88,7 @@ def check_readme():
     for img in s.imgs:
         if "alt" not in img:
             bad(f"<img> without alt: {img.get('src')}")
-        elif img["alt"] == "" and not (img["src"].endswith("divider.svg") or "section=footer" in img["src"]):
+        elif img["alt"] == "" and not (img["src"].endswith("/pad.svg")):
             bad(f"empty alt on an image that carries meaning: {img['src']}")
     described = sum(1 for i in s.imgs if i.get("alt"))
     decorative = sum(1 for i in s.imgs if i.get("alt") == "")

@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="66" height="58" viewBox="0 0 66 58" role="img" aria-labelledby="title">
+<svg xmlns="http://www.w3.org/2000/svg" width="110" height="82" viewBox="0 0 110 82" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="title">
 <title id="title">email</title>
 <style>@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
 <defs><mask id="cut" maskUnits="userSpaceOnUse" x="0.0" y="-120.0" width="960.0" height="960.0"><rect x="0.0" y="-120.0" width="960.0" height="960.0" fill="#fff"/><path d="M-80 -109.9L480 380.1L480 459.9L-80 -30.1ZM1040 -30.1L480 459.9L480 380.1L1040 -109.9ZM-111.9 800L-31.4 800L364 358.4L318.9 318.9ZM641.1 318.9L596 358.4L991.4 800L1071.9 800Z"/></mask></defs>
-<rect x="4.5" y=".5" width="57" height="57" rx="15" fill="#1a1a1a" stroke="#343434"/>
-<g transform="translate(20.000 19.250) scale(0.02708)"><path d="M120 0H840A120 120 0 0 1 960 120V600A120 120 0 0 1 840 720H120A120 120 0 0 1 0 600V120A120 120 0 0 1 120 0Z" fill="#ffffff" mask="url(#cut)"/></g>
+<rect width="110" height="82" fill="#000000"/><rect x="26.5" y="12.5" width="57" height="57" rx="15" fill="#1a1a1a" stroke="#343434"/>
+<g transform="translate(42.000 31.250) scale(0.02708)"><path d="M120 0H840A120 120 0 0 1 960 120V600A120 120 0 0 1 840 720H120A120 120 0 0 1 0 600V120A120 120 0 0 1 120 0Z" fill="#ffffff" mask="url(#cut)"/></g>
 </svg>
